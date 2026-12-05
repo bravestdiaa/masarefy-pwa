@@ -1,9 +1,9 @@
-const CACHE_NAME = 'masarefy-v1';
+const CACHE_NAME = 'masarefy-v2';
 const URLS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
-  './icons/icon-512.jpg'
+  './icons/icon.svg'
 ];
 
 self.addEventListener('install', (event) => {

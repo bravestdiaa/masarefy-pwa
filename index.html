@@ -56,6 +56,35 @@
                     <p class="flex-1">للتثبيت: دوس على زرار المشاركة وبعدين «إضافة إلى الشاشة الرئيسية»</p>
                     <button id="iosInstallHintDismiss" type="button" class="shrink-0 text-slate-400 hover:text-slate-700 font-bold px-1" aria-label="إخفاء">إخفاء</button>
                 </div>
+
+                <!-- أزرار النسخ الاحتياطي والتصدير -->
+                <div id="dataToolsRow" class="mt-3 grid grid-cols-3 gap-2" aria-label="النسخ الاحتياطي والتصدير">
+                    <button id="backupBtn" type="button" class="data-tool-btn flex items-center justify-center gap-1.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-[11px] sm:text-xs font-bold py-2 px-1 rounded-xl shadow-xs transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M12 4v12m0 0l-4-4m4 4l4-4" /></svg>
+                        <span>نسخة احتياطية</span>
+                    </button>
+                    <button id="restoreBtn" type="button" class="flex items-center justify-center gap-1.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-[11px] sm:text-xs font-bold py-2 px-1 rounded-xl shadow-xs transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M12 16V4m0 0L8 8m4-4l4 4" /></svg>
+                        <span>استرجاع نسخة</span>
+                    </button>
+                    <button id="exportExcelBtn" type="button" class="data-tool-btn flex items-center justify-center gap-1.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-[11px] sm:text-xs font-bold py-2 px-1 rounded-xl shadow-xs transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-6m3 6V7m3 10v-3M5 21h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+                        <span>تصدير لإكسل</span>
+                    </button>
+                    <input id="restoreFileInput" type="file" accept=".json,application/json,text/plain" class="hidden">
+                </div>
+
+                <!-- المزامنة مع جوجل شيتس -->
+                <div id="syncRow" class="mt-2 flex items-center justify-between gap-2">
+                    <button id="syncOpenBtn" type="button" class="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-500 hover:text-slate-800 px-1 py-1 rounded-lg transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" /></svg>
+                        <span>المزامنة مع جوجل شيتس</span>
+                    </button>
+                    <span id="syncStatus" class="hidden items-center gap-1.5 text-[11px] font-semibold text-slate-500" aria-live="polite">
+                        <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
+                        <span id="syncStatusText"></span>
+                    </span>
+                </div>
             </header>
 
             <!-- قسم الملخص المالي -->
@@ -369,8 +398,76 @@
         </div>
     </div>
 
+    <!-- نافذة اختيار طريقة استرجاع النسخة -->
+    <div id="restoreModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl text-center">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center mx-auto mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M12 16V4m0 0L8 8m4-4l4 4" />
+                </svg>
+            </div>
+            <h3 id="restoreModalTitle" class="text-lg font-extrabold text-slate-900 mb-2">استرجاع النسخة الاحتياطية</h3>
+            <p id="restoreModalText" class="text-sm text-slate-500 mb-6">وجدنا عمليات في هذه النسخة. كيف تريد استرجاعها؟</p>
+            <div class="flex flex-col gap-3">
+                <button id="restoreMergeBtn" type="button" class="w-full py-3 px-4 rounded-2xl font-bold text-white bg-slate-900 hover:bg-slate-700 transition-all">
+                    إضافة للبيانات الحالية
+                </button>
+                <button id="restoreReplaceBtn" type="button" class="w-full py-3 px-4 rounded-2xl font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 transition-all">
+                    استبدال البيانات الحالية
+                </button>
+                <button id="restoreCancelBtn" type="button" class="w-full py-3 px-4 rounded-2xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all">
+                    إلغاء
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة المزامنة مع جوجل شيتس -->
+    <div id="syncModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs overflow-y-auto" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl text-center my-auto">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" /></svg>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900 mb-2">المزامنة مع جوجل شيتس</h3>
+
+            <!-- قبل الربط -->
+            <div id="syncSetupView">
+                <p class="text-sm text-slate-500 mb-4">كل عملية تسجلها تُحفظ تلقائياً في جدول على حسابك في جوجل، وتقدر تسترجعها منه في أي وقت.</p>
+                <div class="text-right mb-3">
+                    <label for="syncUrlInput" class="block text-xs font-bold text-slate-600 mb-1.5">رابط الشيت</label>
+                    <input id="syncUrlInput" type="url" dir="ltr" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/..." class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-left text-slate-800 placeholder:text-slate-300 focus:outline-none focus:border-slate-400 focus:bg-white">
+                </div>
+                <div class="text-right mb-3">
+                    <label for="syncTokenInput" class="block text-xs font-bold text-slate-600 mb-1.5">كود الربط</label>
+                    <input id="syncTokenInput" type="text" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-left text-slate-800 placeholder:text-slate-300 focus:outline-none focus:border-slate-400 focus:bg-white">
+                </div>
+                <p id="syncSetupError" class="hidden text-xs font-bold text-rose-600 mb-3"></p>
+            </div>
+
+            <!-- بعد الربط -->
+            <div id="syncActiveView" class="hidden">
+                <p class="text-sm text-slate-500 mb-1">المزامنة تعمل. كل إضافة أو حذف يُحفظ في الشيت تلقائياً.</p>
+                <p id="syncActiveInfo" class="text-xs font-semibold text-slate-400 mb-4"></p>
+                <p id="syncActiveError" class="hidden text-xs font-bold text-rose-600 mb-3"></p>
+            </div>
+
+            <p class="text-xs text-slate-400 bg-slate-50 rounded-xl px-3 py-2 mb-5 leading-relaxed">التسجيلات الصوتية لا تُرفع للشيت، وتبقى على الموبايل وفي ملف النسخة الاحتياطية.</p>
+
+            <div id="syncSetupButtons" class="flex flex-col gap-3">
+                <button id="syncSaveBtn" type="button" class="w-full py-3 px-4 rounded-2xl font-bold text-white bg-slate-900 hover:bg-slate-700 transition-all">حفظ وبدء المزامنة</button>
+                <button id="syncCancelBtn" type="button" class="w-full py-3 px-4 rounded-2xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all">إلغاء</button>
+            </div>
+            <div id="syncActiveButtons" class="hidden flex flex-col gap-3">
+                <button id="syncRestoreBtn" type="button" class="w-full py-3 px-4 rounded-2xl font-bold text-white bg-slate-900 hover:bg-slate-700 transition-all">استرجاع من الشيت</button>
+                <button id="syncNowBtn" type="button" class="w-full py-3 px-4 rounded-2xl font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-all">حفظ الآن</button>
+                <button id="syncDisconnectBtn" type="button" class="w-full py-3 px-4 rounded-2xl font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 transition-all">فصل المزامنة</button>
+                <button id="syncCloseBtn" type="button" class="w-full py-2 px-4 rounded-2xl text-sm font-bold text-slate-400 hover:text-slate-600 transition-all">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
     <!-- إشعار منبثق بسيط (Toast) -->
-    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-2xl shadow-xl transition-all whitespace-nowrap">
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-2xl shadow-xl transition-all text-center w-max max-w-[92vw]">
         تم الحفظ بنجاح
     </div>
 
@@ -579,6 +676,7 @@
                 } else {
                     clearAllBtn.classList.add('hidden');
                 }
+                if (typeof refreshDataToolsState === 'function') refreshDataToolsState();
             }
 
             function renderTransactions() {
@@ -1023,6 +1121,7 @@
 
                 transactions.unshift(newTransaction);
                 saveTransactions();
+                syncEnqueue({ kind: 'upsert', tx: newTransaction });
                 updateUI();
                 closeWizard();
 
@@ -1035,6 +1134,7 @@
                 }
                 transactions = transactions.filter((item) => item.id !== id);
                 saveTransactions();
+                syncEnqueue({ kind: 'delete', id: id });
                 updateUI();
                 showToast('تم حذف العملية');
             }
@@ -1157,6 +1257,7 @@
 
             confirmClearBtn.addEventListener('click', () => {
                 stopActivePlayback();
+                transactions.forEach((t) => syncEnqueue({ kind: 'delete', id: t.id }));
                 transactions = [];
                 saveTransactions();
                 updateUI();
@@ -1171,9 +1272,829 @@
                 }
             });
 
+
+            /* ==================== النسخ الاحتياطي والاسترجاع والتصدير ==================== */
+            const backupBtn = document.getElementById('backupBtn');
+            const restoreBtn = document.getElementById('restoreBtn');
+            const exportExcelBtn = document.getElementById('exportExcelBtn');
+            const restoreFileInput = document.getElementById('restoreFileInput');
+            const restoreModal = document.getElementById('restoreModal');
+            const restoreModalText = document.getElementById('restoreModalText');
+            const restoreMergeBtn = document.getElementById('restoreMergeBtn');
+            const restoreReplaceBtn = document.getElementById('restoreReplaceBtn');
+            const restoreCancelBtn = document.getElementById('restoreCancelBtn');
+            const BACKUP_APP_ID = 'masarefy';
+            let pendingRestore = null;
+            let pendingRestoreSource = 'file';
+
+            function countText(n) {
+                if (n === 1) return 'عملية واحدة';
+                if (n === 2) return 'عمليتان';
+                if (n >= 3 && n <= 10) return n + ' عمليات';
+                return n + ' عملية';
+            }
+
+            function refreshDataToolsState() {
+                const empty = transactions.length === 0;
+                document.querySelectorAll('.data-tool-btn').forEach((btn) => {
+                    btn.classList.toggle('opacity-50', empty);
+                    btn.setAttribute('data-empty', empty ? '1' : '0');
+                });
+            }
+
+            function isTouchDevice() {
+                try {
+                    return (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+                        /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+                } catch (e) {
+                    return false;
+                }
+            }
+
+            function downloadBlob(blob, fileName) {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                a.style.display = 'none';
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => {
+                    a.remove();
+                    URL.revokeObjectURL(url);
+                }, 4000);
+            }
+
+            // مشاركة الملف (واتساب/درايف...) على الموبايل، وإلا تنزيل مباشر
+            async function shareOrDownload(blob, fileName, mimeCandidates) {
+                if (isTouchDevice() && navigator.share && navigator.canShare) {
+                    for (const mime of mimeCandidates) {
+                        try {
+                            const file = new File([blob], fileName, { type: mime });
+                            if (navigator.canShare({ files: [file] })) {
+                                await navigator.share({ files: [file], title: fileName });
+                                return 'shared';
+                            }
+                        } catch (err) {
+                            if (err && err.name === 'AbortError') return 'cancelled';
+                        }
+                    }
+                }
+                downloadBlob(blob, fileName);
+                return 'downloaded';
+            }
+
+            function datePart() {
+                return getTodayDateString();
+            }
+
+            async function createBackup() {
+                if (transactions.length === 0) {
+                    showToast('لا توجد عمليات لحفظها بعد');
+                    return;
+                }
+                try {
+                    const payload = {
+                        app: BACKUP_APP_ID,
+                        version: 1,
+                        createdAt: new Date().toISOString(),
+                        count: transactions.length,
+                        transactions: transactions
+                    };
+                    const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+                    const fileName = 'مصاريفي-نسخة-احتياطية-' + datePart() + '.json';
+                    const result = await shareOrDownload(blob, fileName, ['application/json', 'text/plain']);
+                    if (result === 'cancelled') return;
+                    showToast(result === 'shared' ? 'تم تجهيز النسخة الاحتياطية' : 'تم حفظ النسخة الاحتياطية');
+                } catch (err) {
+                    showToast('تعذر إنشاء النسخة الاحتياطية');
+                }
+            }
+
+            /* ---- التحقق من ملف النسخة ---- */
+            function sanitizeTransaction(raw) {
+                if (!raw || typeof raw !== 'object') return null;
+                const type = raw.type === 'income' ? 'income' : (raw.type === 'expense' ? 'expense' : null);
+                const amount = typeof raw.amount === 'string' ? Number(raw.amount) : raw.amount;
+                if (!type || typeof amount !== 'number' || !isFinite(amount) || amount < 0) return null;
+                const title = typeof raw.title === 'string' ? raw.title : '';
+                const date = typeof raw.date === 'string' ? raw.date : '';
+                if (!title && !raw.audioData) return null;
+                const audio = (typeof raw.audioData === 'string' && raw.audioData.startsWith('data:')) ? raw.audioData : null;
+                const id = (typeof raw.id === 'string' || typeof raw.id === 'number') && String(raw.id)
+                    ? String(raw.id)
+                    : Date.now().toString() + Math.random().toString(36).slice(2, 6);
+                return {
+                    id: id,
+                    type: type,
+                    amount: amount,
+                    title: title,
+                    date: date,
+                    method: typeof raw.method === 'string' ? raw.method : '',
+                    audioData: audio
+                };
+            }
+
+            function parseBackupText(text) {
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (e) {
+                    return null;
+                }
+                let list = null;
+                if (Array.isArray(data)) {
+                    list = data;
+                } else if (data && typeof data === 'object' && data.app === BACKUP_APP_ID && Array.isArray(data.transactions)) {
+                    list = data.transactions;
+                }
+                if (!list) return null;
+                const valid = [];
+                for (const raw of list) {
+                    const tx = sanitizeTransaction(raw);
+                    if (tx) valid.push(tx);
+                }
+                if (valid.length === 0) return null;
+                return valid;
+            }
+
+            function sameFields(a, b) {
+                return a.type === b.type && a.amount === b.amount && a.title === b.title &&
+                    a.date === b.date && a.method === b.method;
+            }
+
+            function sortByDateDesc(list) {
+                return list
+                    .map((item, index) => ({ item, index }))
+                    .sort((x, y) => {
+                        const dx = x.item.date || '';
+                        const dy = y.item.date || '';
+                        if (dx < dy) return 1;
+                        if (dx > dy) return -1;
+                        return x.index - y.index;
+                    })
+                    .map((o) => o.item);
+            }
+
+            function openRestoreModal() {
+                restoreModal.classList.remove('hidden');
+                restoreModal.classList.add('flex');
+            }
+
+            function closeRestoreModal() {
+                restoreModal.classList.add('hidden');
+                restoreModal.classList.remove('flex');
+                pendingRestore = null;
+                pendingRestoreSource = 'file';
+            }
+
+            function applyRestore(mode) {
+                const incoming = pendingRestore;
+                const source = pendingRestoreSource;
+                if (!incoming) return;
+                stopActivePlayback();
+                const before = transactions.slice();
+                let added = 0;
+                let skipped = 0;
+                if (mode === 'replace') {
+                    transactions = incoming.map((tx) => {
+                        if (tx.audioData) return tx;
+                        const old = before.find((cur) => cur.id === tx.id && cur.audioData);
+                        return old ? Object.assign({}, tx, { audioData: old.audioData }) : tx;
+                    });
+                    added = incoming.length;
+                } else {
+                    const merged = transactions.slice();
+                    for (const tx of incoming) {
+                        const dup = merged.some((cur) => cur.id === tx.id || sameFields(cur, tx));
+                        if (dup) {
+                            skipped++;
+                        } else {
+                            merged.push(tx);
+                            added++;
+                        }
+                    }
+                    transactions = sortByDateDesc(merged);
+                }
+                saveTransactions();
+                updateUI();
+                closeRestoreModal();
+                if (source !== 'sheet') {
+                    // ما تغيّر في الجهاز يُحفظ أيضاً في الشيت
+                    const keepIds = new Set(transactions.map((t) => t.id));
+                    before.forEach((t) => { if (!keepIds.has(t.id)) syncEnqueue({ kind: 'delete', id: t.id }); });
+                    const beforeIds = new Set(before.map((t) => t.id));
+                    transactions.forEach((t) => {
+                        if (mode === 'replace' || !beforeIds.has(t.id)) syncEnqueue({ kind: 'upsert', tx: t });
+                    });
+                }
+                if (mode === 'merge' && added === 0) {
+                    showToast('كل العمليات موجودة بالفعل');
+                } else if (mode === 'merge' && skipped > 0) {
+                    showToast('تم استرجاع ' + countText(added) + ' وتخطي ' + skipped + ' مكررة');
+                } else {
+                    showToast('تم استرجاع ' + countText(added));
+                }
+            }
+
+            async function handleRestoreFile(file) {
+                if (!file) return;
+                let text = '';
+                try {
+                    text = await file.text();
+                } catch (e) {
+                    showToast('تعذر قراءة هذا الملف');
+                    return;
+                }
+                const valid = parseBackupText(text);
+                if (!valid) {
+                    showToast('هذا الملف ليس نسخة احتياطية من مصاريفي');
+                    return;
+                }
+                pendingRestore = valid;
+                pendingRestoreSource = 'file';
+                if (transactions.length === 0) {
+                    applyRestore('replace');
+                    return;
+                }
+                document.getElementById('restoreModalTitle').textContent = 'استرجاع النسخة الاحتياطية';
+                restoreModalText.textContent = 'وجدنا ' + countText(valid.length) + ' في هذه النسخة. كيف تريد استرجاعها؟';
+                openRestoreModal();
+            }
+
+            /* ---- التصدير إلى إكسل ---- */
+            let xlsxLoading = null;
+            function loadXlsxLib() {
+                if (window.XLSX) return Promise.resolve(window.XLSX);
+                if (xlsxLoading) return xlsxLoading;
+                xlsxLoading = new Promise((resolve, reject) => {
+                    const sc = document.createElement('script');
+                    sc.src = 'vendor/xlsx.mini.min.js';
+                    sc.onload = () => (window.XLSX ? resolve(window.XLSX) : reject(new Error('xlsx')));
+                    sc.onerror = () => {
+                        xlsxLoading = null;
+                        reject(new Error('xlsx'));
+                    };
+                    document.head.appendChild(sc);
+                });
+                return xlsxLoading;
+            }
+
+            // رقم التاريخ في إكسل (عدد الأيام منذ 1900) بدون أي إزاحة توقيت
+            function toExcelDate(value) {
+                if (!value) return null;
+                let y, m, day;
+                if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+                    [y, m, day] = value.split('-').map(Number);
+                } else {
+                    const t = new Date(value);
+                    if (isNaN(t.getTime())) return null;
+                    y = t.getFullYear(); m = t.getMonth() + 1; day = t.getDate();
+                }
+                return Math.round(Date.UTC(y, m - 1, day) / 86400000) + 25569;
+            }
+
+            async function exportToExcel() {
+                if (transactions.length === 0) {
+                    showToast('لا توجد عمليات لتصديرها بعد');
+                    return;
+                }
+                try {
+                    const XLSX = await loadXlsxLib();
+                    const rows = sortByDateDesc(transactions);
+                    const header = ['التاريخ', 'النوع', 'المبلغ', 'الوصف / البند', 'طريقة الدفع'];
+                    const aoa = [header];
+                    let income = 0;
+                    let expense = 0;
+                    for (const tx of rows) {
+                        const isIncome = tx.type === 'income';
+                        if (isIncome) income += tx.amount; else expense += tx.amount;
+                        const serial = toExcelDate(tx.date);
+                        aoa.push([
+                            serial !== null ? serial : (tx.date || ''),
+                            isIncome ? 'دخل' : 'مصروف',
+                            tx.amount,
+                            tx.title || '',
+                            tx.method || ''
+                        ]);
+                    }
+                    aoa.push([]);
+                    aoa.push(['إجمالي الدخل', '', income, '', '']);
+                    aoa.push(['إجمالي المصروفات', '', expense, '', '']);
+                    aoa.push(['الصافي', '', income - expense, '', '']);
+                    const ws = XLSX.utils.aoa_to_sheet(aoa);
+                    for (let r = 1; r <= rows.length; r++) {
+                        const dc = ws[XLSX.utils.encode_cell({ r: r, c: 0 })];
+                        if (dc && dc.t === 'n') dc.z = 'yyyy-mm-dd';
+                    }
+                    ws['!cols'] = [{ wch: 14 }, { wch: 10 }, { wch: 14 }, { wch: 34 }, { wch: 16 }];
+                    ws['!views'] = [{ RTL: true }];
+                    const wb = XLSX.utils.book_new();
+                    wb.Workbook = { Views: [{ RTL: true }] };
+                    XLSX.utils.book_append_sheet(wb, ws, 'العمليات');
+                    const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+                    const blob = new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                    downloadBlob(blob, 'مصاريفي-' + datePart() + '.xlsx');
+                    showToast('تم تجهيز ملف إكسل');
+                } catch (err) {
+                    showToast('تعذر تجهيز ملف إكسل، حاول مرة أخرى');
+                }
+            }
+
+            backupBtn.addEventListener('click', createBackup);
+            exportExcelBtn.addEventListener('click', exportToExcel);
+            restoreBtn.addEventListener('click', () => {
+                restoreFileInput.value = '';
+                restoreFileInput.click();
+            });
+            restoreFileInput.addEventListener('change', () => {
+                const file = restoreFileInput.files && restoreFileInput.files[0];
+                handleRestoreFile(file);
+            });
+            restoreMergeBtn.addEventListener('click', () => applyRestore('merge'));
+            restoreReplaceBtn.addEventListener('click', () => applyRestore('replace'));
+            restoreCancelBtn.addEventListener('click', closeRestoreModal);
+            restoreModal.addEventListener('click', (e) => {
+                if (e.target === restoreModal) closeRestoreModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !restoreModal.classList.contains('hidden')) closeRestoreModal();
+            });
+
+            // طلب حفظ دائم للبيانات بهدوء (بدون أي رسالة)
+            try {
+                if (navigator.storage && navigator.storage.persist) {
+                    navigator.storage.persist().catch(() => {});
+                }
+            } catch (e) {}
+
+
+            /* ==================== المزامنة مع جوجل شيتس ==================== */
+            const SYNC_PREFIX = 'masarefy_sync_';
+            const SYNC_URL_KEY = SYNC_PREFIX + 'url';
+            const SYNC_TOKEN_KEY = SYNC_PREFIX + 'token';
+            const SYNC_QUEUE_KEY = SYNC_PREFIX + 'queue';
+            const SYNC_LAST_KEY = SYNC_PREFIX + 'last';
+            const SYNC_BATCH = 100;
+            const SYNC_TIMEOUT_MS = 40000;
+            let syncUrl = '';
+            let syncToken = '';
+            let syncQueue = [];
+            let syncBusy = false;
+            let syncState = 'idle';
+            let syncAuthFailed = false;
+            let syncDisconnectArmed = false;
+
+            const syncOpenBtn = document.getElementById('syncOpenBtn');
+            const syncStatusEl = document.getElementById('syncStatus');
+            const syncDotEl = document.getElementById('syncDot');
+            const syncStatusTextEl = document.getElementById('syncStatusText');
+            const syncModal = document.getElementById('syncModal');
+            const syncSetupView = document.getElementById('syncSetupView');
+            const syncActiveView = document.getElementById('syncActiveView');
+            const syncSetupButtons = document.getElementById('syncSetupButtons');
+            const syncActiveButtons = document.getElementById('syncActiveButtons');
+            const syncUrlInput = document.getElementById('syncUrlInput');
+            const syncTokenInput = document.getElementById('syncTokenInput');
+            const syncSetupError = document.getElementById('syncSetupError');
+            const syncActiveError = document.getElementById('syncActiveError');
+            const syncActiveInfo = document.getElementById('syncActiveInfo');
+            const syncSaveBtn = document.getElementById('syncSaveBtn');
+            const syncCancelBtn = document.getElementById('syncCancelBtn');
+            const syncRestoreBtn = document.getElementById('syncRestoreBtn');
+            const syncNowBtn = document.getElementById('syncNowBtn');
+            const syncDisconnectBtn = document.getElementById('syncDisconnectBtn');
+            const syncCloseBtn = document.getElementById('syncCloseBtn');
+
+            function syncConfigured() {
+                return !!(syncUrl && syncToken);
+            }
+
+            function loadSyncConfig() {
+                try {
+                    syncUrl = localStorage.getItem(SYNC_URL_KEY) || '';
+                    syncToken = localStorage.getItem(SYNC_TOKEN_KEY) || '';
+                    const q = JSON.parse(localStorage.getItem(SYNC_QUEUE_KEY) || '[]');
+                    syncQueue = Array.isArray(q) ? q : [];
+                } catch (e) {
+                    syncQueue = [];
+                }
+            }
+
+            function persistSyncQueue() {
+                try {
+                    localStorage.setItem(SYNC_QUEUE_KEY, JSON.stringify(syncQueue));
+                } catch (e) {}
+            }
+
+            function stripAudio(tx) {
+                return { id: tx.id, type: tx.type, amount: tx.amount, title: tx.title, date: tx.date, method: tx.method || '' };
+            }
+
+            function opId(op) {
+                return op.kind === 'upsert' ? op.tx.id : op.id;
+            }
+
+            function syncEnqueue(op) {
+                if (!syncConfigured()) return;
+                const id = opId(op);
+                syncQueue = syncQueue.filter((o) => opId(o) !== id);
+                syncQueue.push(op.kind === 'upsert' ? { kind: 'upsert', tx: stripAudio(op.tx) } : { kind: 'delete', id: id });
+                persistSyncQueue();
+                syncFlush();
+            }
+
+            function setSyncState(state) {
+                syncState = state;
+                if (!syncConfigured()) {
+                    syncStatusEl.classList.add('hidden');
+                    syncStatusEl.classList.remove('flex');
+                    return;
+                }
+                const pending = syncQueue.length;
+                const map = {
+                    saved: ['bg-emerald-500', 'text-slate-500', 'تم الحفظ في الشيت'],
+                    sending: ['bg-amber-400', 'text-slate-500', 'جاري الحفظ في الشيت…'],
+                    offline: ['bg-amber-400', 'text-amber-700', 'في انتظار النت' + (pending ? ' (' + pending + ')' : '')],
+                    error: ['bg-amber-400', 'text-amber-700', 'تعذر الحفظ في الشيت، سنحاول لاحقاً'],
+                    auth: ['bg-rose-500', 'text-rose-600', 'كود الربط غير صالح، اضغط للتعديل']
+                };
+                const m = map[state] || map.saved;
+                syncDotEl.className = 'w-1.5 h-1.5 rounded-full ' + m[0];
+                syncStatusEl.className = 'flex items-center gap-1.5 text-[11px] font-semibold ' + m[1];
+                syncStatusTextEl.textContent = m[2];
+                refreshSyncActiveInfo();
+            }
+
+            function refreshSyncActiveInfo() {
+                if (!syncConfigured()) return;
+                let last = '';
+                try { last = localStorage.getItem(SYNC_LAST_KEY) || ''; } catch (e) {}
+                const parts = [];
+                if (syncQueue.length > 0) parts.push('بانتظار الحفظ: ' + countText(syncQueue.length));
+                if (last) {
+                    try {
+                        parts.push('آخر حفظ: ' + new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(last)));
+                    } catch (e) {}
+                }
+                syncActiveInfo.textContent = parts.join(' • ');
+            }
+
+            // طلب إلى الشيت: نص عادي (بدون preflight) ويتبع التحويلات تلقائياً
+            async function syncRequest(payload, url, token) {
+                const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+                const timer = controller ? setTimeout(() => controller.abort(), SYNC_TIMEOUT_MS) : null;
+                let res;
+                try {
+                    res = await fetch(url || syncUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(Object.assign({ token: token || syncToken }, payload)),
+                        redirect: 'follow',
+                        cache: 'no-store',
+                        credentials: 'omit',
+                        signal: controller ? controller.signal : undefined
+                    });
+                } catch (e) {
+                    throw Object.assign(new Error('network'), { code: 'network' });
+                } finally {
+                    if (timer) clearTimeout(timer);
+                }
+                let data = null;
+                try {
+                    data = await res.json();
+                } catch (e) {
+                    throw Object.assign(new Error('bad_response'), { code: 'bad_response' });
+                }
+                if (!data || data.ok !== true) {
+                    const code = data && data.error === 'bad_token' ? 'bad_token' : 'server';
+                    throw Object.assign(new Error(code), { code: code });
+                }
+                return data;
+            }
+
+            async function syncFlush() {
+                if (!syncConfigured() || syncBusy) return;
+                if (syncQueue.length === 0) {
+                    setSyncState(syncAuthFailed ? 'auth' : 'saved');
+                    return;
+                }
+                if (syncAuthFailed) {
+                    setSyncState('auth');
+                    return;
+                }
+                if (navigator.onLine === false) {
+                    setSyncState('offline');
+                    return;
+                }
+                syncBusy = true;
+                setSyncState('sending');
+                try {
+                    while (syncQueue.length > 0) {
+                        const batch = syncQueue.slice(0, SYNC_BATCH);
+                        await syncRequest({
+                            action: 'sync',
+                            upserts: batch.filter((o) => o.kind === 'upsert').map((o) => o.tx),
+                            deletes: batch.filter((o) => o.kind === 'delete').map((o) => o.id)
+                        });
+                        syncQueue = syncQueue.filter((o) => batch.indexOf(o) === -1);
+                        persistSyncQueue();
+                    }
+                    try { localStorage.setItem(SYNC_LAST_KEY, new Date().toISOString()); } catch (e) {}
+                    setSyncState('saved');
+                } catch (err) {
+                    if (err.code === 'bad_token') {
+                        syncAuthFailed = true;
+                        setSyncState('auth');
+                    } else if (err.code === 'network') {
+                        setSyncState(navigator.onLine === false ? 'offline' : 'error');
+                    } else {
+                        setSyncState('error');
+                    }
+                } finally {
+                    syncBusy = false;
+                }
+                // لو أُضيفت عمليات أثناء الإرسال
+                if (syncQueue.length > 0 && syncState === 'saved') syncFlush();
+            }
+
+            function syncErrorMessage(err) {
+                if (err.code === 'bad_token') return 'كود الربط غير صحيح. انسخه مرة أخرى كما هو.';
+                if (err.code === 'bad_response') return 'الرابط لا يرد كما هو متوقع. تأكد أن الشيت متاح للجميع وأن الرابط منسوخ كاملاً.';
+                if (err.code === 'network') return 'تعذر الوصول للشيت. تأكد من الرابط ومن اتصال النت.';
+                return 'حدث خطأ أثناء الاتصال بالشيت، حاول مرة أخرى.';
+            }
+
+            function validSyncUrl(value) {
+                try {
+                    const u = new URL(value);
+                    if (u.protocol === 'https:' && u.hostname === 'script.google.com' && /\/exec\/?$/.test(u.pathname)) return true;
+                    if (u.protocol === 'http:' && (u.hostname === 'localhost' || u.hostname === '127.0.0.1')) return true;
+                } catch (e) {}
+                return false;
+            }
+
+            /* ---- نافذة المزامنة ---- */
+            function renderSyncModal() {
+                const on = syncConfigured();
+                syncSetupView.classList.toggle('hidden', on);
+                syncSetupButtons.classList.toggle('hidden', on);
+                syncActiveView.classList.toggle('hidden', !on);
+                syncActiveButtons.classList.toggle('hidden', !on);
+                syncSetupError.classList.add('hidden');
+                syncActiveError.classList.add('hidden');
+                syncDisconnectArmed = false;
+                syncDisconnectBtn.textContent = 'فصل المزامنة';
+                if (on) refreshSyncActiveInfo();
+            }
+
+            function openSyncModal() {
+                if (syncConfigured() && syncAuthFailed) {
+                    // كود غير صالح: نعرض الإعداد من جديد لتعديل الكود
+                    syncUrlInput.value = syncUrl;
+                    syncTokenInput.value = '';
+                    syncSetupView.classList.remove('hidden');
+                    syncSetupButtons.classList.remove('hidden');
+                    syncActiveView.classList.add('hidden');
+                    syncActiveButtons.classList.add('hidden');
+                    syncSetupError.classList.add('hidden');
+                } else {
+                    renderSyncModal();
+                    if (!syncConfigured()) {
+                        syncUrlInput.value = '';
+                        syncTokenInput.value = '';
+                    }
+                }
+                syncModal.classList.remove('hidden');
+                syncModal.classList.add('flex');
+            }
+
+            function closeSyncModal() {
+                syncModal.classList.add('hidden');
+                syncModal.classList.remove('flex');
+            }
+
+            function clearSyncHashFromAddress() {
+                try {
+                    if (location.hash && location.hash.indexOf('#sync=') === 0) {
+                        history.replaceState(null, '', location.pathname + location.search);
+                    }
+                } catch (e) {}
+            }
+
+            function decodeSyncPayload(raw) {
+                if (!raw) return null;
+                try {
+                    let b64 = String(raw).replace(/-/g, '+').replace(/_/g, '/');
+                    while (b64.length % 4) b64 += '=';
+                    const json = decodeURIComponent(escape(atob(b64)));
+                    const data = JSON.parse(json);
+                    const url = data && typeof data.u === 'string' ? data.u.trim() : '';
+                    const token = data && typeof data.t === 'string' ? data.t.trim() : '';
+                    if (!url || !token) return null;
+                    return { url: url, token: token };
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            // حفظ الربط بعد نجاح الفحص، ورفع العمليات الموجودة
+            async function applySyncCredentials(url, token, opts) {
+                opts = opts || {};
+                const silent = !!opts.silent;
+                const successToast = opts.successToast || (syncConfigured() ? 'تم تحديث الربط' : 'تم ربط الشيت');
+                if (!url || !token) {
+                    const err = Object.assign(new Error('missing'), { code: 'missing' });
+                    if (!silent) throw err;
+                    return { ok: false, error: err };
+                }
+                if (!validSyncUrl(url)) {
+                    const err = Object.assign(new Error('bad_url'), { code: 'bad_url' });
+                    if (!silent) throw err;
+                    return { ok: false, error: err };
+                }
+                try {
+                    await syncRequest({ action: 'ping' }, url, token);
+                } catch (err) {
+                    if (!silent) throw err;
+                    return { ok: false, error: err };
+                }
+                const firstTime = !syncConfigured();
+                syncUrl = url;
+                syncToken = token;
+                syncAuthFailed = false;
+                try {
+                    localStorage.setItem(SYNC_URL_KEY, syncUrl);
+                    localStorage.setItem(SYNC_TOKEN_KEY, syncToken);
+                } catch (e) {}
+                // أول ربط أو إعادة ربط: نرفع كل العمليات الموجودة (بدون الصوت)
+                syncQueue = transactions.map((t) => ({ kind: 'upsert', tx: stripAudio(t) }));
+                persistSyncQueue();
+                closeSyncModal();
+                showToast(successToast || (firstTime ? 'تم ربط الشيت' : 'تم تحديث الربط'));
+                setSyncState('sending');
+                syncFlush();
+                return { ok: true };
+            }
+
+            async function connectSync() {
+                const url = syncUrlInput.value.trim();
+                const token = syncTokenInput.value.trim();
+                syncSetupError.classList.add('hidden');
+                if (!url || !token) {
+                    syncSetupError.textContent = 'اكتب رابط الشيت وكود الربط أولاً.';
+                    syncSetupError.classList.remove('hidden');
+                    return;
+                }
+                if (!validSyncUrl(url)) {
+                    syncSetupError.textContent = 'رابط الشيت غير صحيح. انسخه كما هو من صفحة النشر، وينتهي بكلمة exec.';
+                    syncSetupError.classList.remove('hidden');
+                    return;
+                }
+                syncSaveBtn.disabled = true;
+                syncSaveBtn.textContent = 'جاري الاتصال…';
+                try {
+                    await applySyncCredentials(url, token, { silent: false });
+                } catch (err) {
+                    syncSetupError.textContent = syncErrorMessage(err);
+                    syncSetupError.classList.remove('hidden');
+                }
+                syncSaveBtn.disabled = false;
+                syncSaveBtn.textContent = 'حفظ وبدء المزامنة';
+            }
+
+            // فتح التطبيق برابط #sync=... يربط الشيت مرة واحدة ويمسح الرابط من العنوان
+            async function consumeSyncHash() {
+                let raw = '';
+                try {
+                    const h = location.hash || '';
+                    if (h.indexOf('#sync=') !== 0) return false;
+                    raw = h.slice('#sync='.length);
+                } catch (e) {
+                    return false;
+                }
+                clearSyncHashFromAddress();
+                const payload = decodeSyncPayload(raw);
+                if (!payload) {
+                    showToast('رابط الربط غير صالح');
+                    return true;
+                }
+                const result = await applySyncCredentials(payload.url, payload.token, {
+                    silent: true,
+                    successToast: 'تم ربط التطبيق بالشيت'
+                });
+                if (!result.ok) {
+                    const err = result.error || {};
+                    if (err.code === 'bad_url') {
+                        showToast('رابط الربط غير صالح');
+                    } else {
+                        showToast(syncErrorMessage(err));
+                    }
+                }
+                return true;
+            }
+
+            async function restoreFromSheet() {
+                syncActiveError.classList.add('hidden');
+                syncRestoreBtn.disabled = true;
+                const oldText = syncRestoreBtn.textContent;
+                syncRestoreBtn.textContent = 'جاري التحميل…';
+                let data;
+                try {
+                    data = await syncRequest({ action: 'list' });
+                } catch (err) {
+                    syncActiveError.textContent = syncErrorMessage(err);
+                    syncActiveError.classList.remove('hidden');
+                    if (err.code === 'bad_token') { syncAuthFailed = true; setSyncState('auth'); }
+                    return;
+                } finally {
+                    syncRestoreBtn.disabled = false;
+                    syncRestoreBtn.textContent = oldText;
+                }
+                const valid = [];
+                (Array.isArray(data.transactions) ? data.transactions : []).forEach((raw) => {
+                    const tx = sanitizeTransaction(raw);
+                    if (tx) valid.push(tx);
+                });
+                if (valid.length === 0) {
+                    syncActiveError.textContent = 'لا توجد عمليات في الشيت بعد.';
+                    syncActiveError.classList.remove('hidden');
+                    return;
+                }
+                closeSyncModal();
+                pendingRestore = valid;
+                pendingRestoreSource = 'sheet';
+                if (transactions.length === 0) {
+                    applyRestore('replace');
+                    return;
+                }
+                document.getElementById('restoreModalTitle').textContent = 'استرجاع من الشيت';
+                restoreModalText.textContent = 'وجدنا ' + countText(valid.length) + ' في الشيت. كيف تريد استرجاعها؟';
+                openRestoreModal();
+            }
+
+            function disconnectSync() {
+                if (!syncDisconnectArmed) {
+                    syncDisconnectArmed = true;
+                    syncDisconnectBtn.textContent = 'تأكيد فصل المزامنة؟';
+                    return;
+                }
+                syncUrl = '';
+                syncToken = '';
+                syncQueue = [];
+                syncAuthFailed = false;
+                try {
+                    localStorage.removeItem(SYNC_URL_KEY);
+                    localStorage.removeItem(SYNC_TOKEN_KEY);
+                    localStorage.removeItem(SYNC_QUEUE_KEY);
+                    localStorage.removeItem(SYNC_LAST_KEY);
+                } catch (e) {}
+                setSyncState('idle');
+                closeSyncModal();
+                showToast('تم فصل المزامنة. بياناتك باقية على الموبايل');
+            }
+
+            syncOpenBtn.addEventListener('click', openSyncModal);
+            syncStatusEl.addEventListener('click', () => { if (syncState === 'auth') openSyncModal(); });
+            syncSaveBtn.addEventListener('click', connectSync);
+            syncCancelBtn.addEventListener('click', closeSyncModal);
+            syncCloseBtn.addEventListener('click', closeSyncModal);
+            syncRestoreBtn.addEventListener('click', restoreFromSheet);
+            syncNowBtn.addEventListener('click', () => {
+                syncAuthFailed = false;
+                if (syncQueue.length === 0) {
+                    showToast('كل العمليات محفوظة في الشيت');
+                    return;
+                }
+                syncFlush();
+                closeSyncModal();
+            });
+            syncDisconnectBtn.addEventListener('click', disconnectSync);
+            syncModal.addEventListener('click', (e) => {
+                if (e.target === syncModal) closeSyncModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !syncModal.classList.contains('hidden')) closeSyncModal();
+            });
+
+            // إعادة المحاولة: عند فتح التطبيق، وعودة النت، وعند الرجوع للتطبيق، وكل دقيقة
+            window.addEventListener('online', () => syncFlush());
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') syncFlush();
+            });
+            window.addEventListener('offline', () => { if (syncConfigured()) setSyncState('offline'); });
+            setInterval(() => { syncFlush(); }, 60000);
+
             // تشغيل التطبيق
             loadTransactions();
+            loadSyncConfig();
             updateUI();
+            (async function startSync() {
+                const fromHash = await consumeSyncHash();
+                if (fromHash) return;
+                setSyncState(syncQueue.length > 0 ? (navigator.onLine === false ? 'offline' : 'sending') : 'saved');
+                syncFlush();
+            })();
         })();
     </script>
     <script>
